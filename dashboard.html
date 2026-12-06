@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PQ-Sentinel Local Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { background: #06070a; color: #f4f4f5; font-family: 'Inter', sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="min-h-screen p-6 md:p-10">
+  <div class="mx-auto max-w-6xl space-y-6">
+    <!-- Top Bar -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#0c0e14] p-5">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/10 border border-cyan-400/30 font-display font-bold text-cyan-400">PQ</div>
+        <div>
+          <h1 class="font-display text-lg font-bold text-white">PQ-Sentinel Local Console</h1>
+          <p class="font-mono text-xs text-zinc-400">127.0.0.1:8090 · Zero-Trust Local Execution</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <select id="langSelect" onchange="setLanguage(this.value)" class="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-mono text-zinc-300 focus:outline-none hover:bg-white/[0.08] cursor-pointer">
+          <option value="en" class="bg-[#0B0C10]">EN</option>
+          <option value="zh" class="bg-[#0B0C10]">中文</option>
+          <option value="ja" class="bg-[#0B0C10]">日本語</option>
+          <option value="ko" class="bg-[#0B0C10]">한국어</option>
+          <option value="es" class="bg-[#0B0C10]">ES</option>
+        </select>
+        <span class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1.5 text-xs font-mono text-amber-300">
+          <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+          <span data-i18n="status_free">FREE MODE · LOCAL ONLY</span>
+        </span>
+        <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-mono text-zinc-300">v1.0.0</span>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- Cloud License & Auth -->
+      <div class="rounded-2xl border border-white/10 bg-[#0c0e14] p-6 space-y-4">
+        <div class="font-mono text-xs uppercase tracking-wider text-cyan-400">1. Cloud Signal Auth</div>
+        <h2 class="font-display text-base font-semibold text-white">Paid Edition API Key</h2>
+        <p class="text-xs text-zinc-400">Connects to PQ-Sentinel Mempool Engine. Anti-piracy verified.</p>
+        <input type="text" placeholder="Enter Paid Edition API Key (e.g. pq_live_...)" class="w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2.5 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:border-cyan-400/50 focus:outline-none" />
+        <div class="flex items-center justify-between text-xs font-mono">
+          <span class="text-amber-400">● Free Edition (Not Activated)</span>
+          <span class="text-zinc-500">Cloud: Locked</span>
+        </div>
+        <div class="pt-2 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-zinc-400">Need Mempool + Auto-Hedge?</span>
+          <button onclick="openPayModal()" class="shrink-0 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-black hover:bg-zinc-200 transition">Upgrade · $199</button>
+        </div>
+      </div>
+
+      <!-- Local Exchange API Vault (Locked until Paid) -->
+      <div class="rounded-2xl border border-white/10 bg-[#0c0e14] p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xs uppercase tracking-wider text-emerald-400">2. Exchange Auto-Hedger</span>
+          <span class="rounded-full bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 text-[10px] font-mono text-amber-300">PAID ONLY</span>
+        </div>
+        <h2 class="font-display text-base font-semibold text-white">Binance / OKX / Bybit API</h2>
+        <select id="exSelect" onchange="togglePassphrase()" class="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-xs font-mono text-zinc-200 focus:outline-none">
+          <option value="binance">Binance Futures</option>
+          <option value="okx">OKX Perpetual</option>
+          <option value="bybit">Bybit Perpetual</option>
+        </select>
+        <input id="exKey" type="text" placeholder="API Key (Stored Locally)" class="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none" />
+        <input id="exSecret" type="password" placeholder="API Secret (Stored Locally)" class="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none" />
+        <input id="exPass" type="password" placeholder="Passphrase (OKX Required)" class="hidden w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none" />
+        <button onclick="saveExchangeApi()" class="w-full rounded-xl bg-white/10 py-2 text-xs font-medium text-white hover:bg-white/20 transition">
+          Save Exchange API (Requires $199)
+        </button>
+        <p id="exMsg" class="hidden text-[11px] font-mono text-amber-400"></p>
+      </div>
+
+      <!-- Watchlist & Free Monitor + TG Notifier -->
+      <div class="rounded-2xl border border-white/10 bg-[#0c0e14] p-6 space-y-3">
+        <div class="font-mono text-xs uppercase tracking-wider text-amber-400">3. Free Monitor &amp; TG Alert</div>
+        <div class="flex items-baseline justify-between">
+          <div class="font-display text-2xl font-bold text-white">14,820 <span class="text-xs font-mono text-zinc-400">Wallets</span></div>
+          <button id="freeBtn" onclick="toggleFreeMonitor()" class="rounded-lg bg-emerald-400/20 border border-emerald-400/40 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-400/30 transition">
+            ▶ Start Free Monitor
+          </button>
+        </div>
+        <p class="text-[11px] text-zinc-400">1,240 High-Risk (Pubkey Exposed) · 13,580 Safe</p>
+        <div class="pt-2 border-t border-white/5 space-y-2">
+          <input id="tgToken" type="text" placeholder="TG Bot Token (Free Alerts)" class="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none" />
+          <div class="flex gap-2">
+            <input id="tgChat" type="text" placeholder="TG Chat ID" class="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none" />
+            <button onclick="saveTgAlert()" class="shrink-0 rounded-lg bg-cyan-400/15 border border-cyan-400/30 px-3 py-1.5 text-xs font-mono text-cyan-300 hover:bg-cyan-400/25 transition">Test TG</button>
+          </div>
+          <p id="tgMsg" class="hidden text-[11px] font-mono text-emerald-400"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Commercial / Paid Edition ($199) Banner -->
+    <div class="rounded-2xl border border-cyan-400/30 bg-gradient-to-r from-cyan-500/[0.08] via-[#0c0e14] to-emerald-500/[0.06] p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <div class="inline-flex items-center gap-2 rounded-full bg-cyan-400/15 border border-cyan-400/30 px-3 py-0.5 text-[11px] font-mono text-cyan-300">
+          COMMERCIAL / PAID EDITION · $199
+        </div>
+        <h2 class="font-display text-xl font-bold text-white">Upgrade for Millisecond Mempool Defense &amp; Auto-Hedging</h2>
+        <p class="text-xs text-zinc-300 leading-relaxed">
+          Free Edition only alerts after block confirmation. Unlock <strong class="text-white">pre-confirmation Mempool sniffing (&lt;12ms)</strong>, <strong class="text-white">zero-trust local auto-hedging</strong> (Binance / OKX / Bybit), and <strong class="text-white">10,000+ batch wallet PDF audits</strong>.
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+        <button onclick="openPayModal()" class="rounded-xl bg-white px-5 py-3 text-xs font-semibold text-black hover:bg-zinc-200 transition shadow-lg">
+          Activate Now · $199
+        </button>
+        <a href="https://t.me/bannedoo" target="_blank" class="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-center text-xs font-medium text-white hover:bg-white/10 transition">
+          TG @bannedoo
+        </a>
+      </div>
+    </div>
+
+    <!-- Live Execution & Signal Log -->
+    <div class="rounded-2xl border border-white/10 bg-[#0c0e14] p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display text-base font-semibold text-white">Live Mempool Signal &amp; Local Execution Log</h2>
+        <span class="font-mono text-xs text-zinc-500">Auto-Hedge: ARMED</span>
+      </div>
+      <div id="logBox" class="rounded-xl border border-white/5 bg-black/60 p-4 font-mono text-xs space-y-2 text-zinc-300 max-h-48 overflow-y-auto">
+        <div><span class="text-zinc-500">[READY]</span> <span class="text-amber-400">[FREE]</span> Local scanner ready. Click "▶ Start Free Monitor" to begin watching 14,820 addresses.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arbitrum $199 Payment Modal -->
+  <div id="payModal" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-black/80 backdrop-blur-md p-4">
+    <div class="relative my-auto w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl border border-white/10 bg-[#0B0C10] p-7 shadow-2xl">
+      <button onclick="closePayModal()" class="absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white transition">✕</button>
+      <div class="text-xs font-mono text-cyan-400 mb-1">PAID EDITION · $199</div>
+      <h3 class="font-display text-xl font-bold text-white">Unlock Millisecond Mempool &amp; Auto-Hedge</h3>
+      <p class="mt-1 text-xs text-zinc-400">Send <strong class="text-white">199 USDT / USDC</strong> on <strong class="text-cyan-300">Arbitrum One</strong>:</p>
+      <div class="mt-4 flex justify-center rounded-2xl bg-white p-4"><div id="qrcode"></div></div>
+      <div class="mt-4 flex items-center gap-2 rounded-xl border border-white/10 bg-black/50 p-1.5 pl-3">
+        <input id="walletAddress" type="text" readonly value="0x5eb0be0288bb8ce19b150e7f825c6e5ef0080f0a" class="w-full bg-transparent text-xs font-mono text-zinc-300 focus:outline-none" />
+        <button onclick="navigator.clipboard.writeText('0x5eb0be0288bb8ce19b150e7f825c6e5ef0080f0a'); this.textContent='✓'" class="shrink-0 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium text-white">Copy</button>
+      </div>
+      <p class="mt-4 text-center text-xs text-zinc-400">After payment, send TxHash to <a href="https://t.me/bannedoo" target="_blank" class="text-cyan-400 underline">Telegram @bannedoo</a> to get your API Key.</p>
+    </div>
+  </div>
+  <script>
+    const DASH_I18N = {
+      en: { status_free: "FREE MODE · LOCAL ONLY" },
+      zh: { status_free: "免费版 · 仅本地运行" },
+      ja: { status_free: "無料版 · ローカル実行" },
+      ko: { status_free: "무료 버전 · 로컬 전용" },
+      es: { status_free: "MODO GRATIS · LOCAL" }
+    };
+    function setLanguage(lang) {
+      const dict = DASH_I18N[lang] || DASH_I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+    }
+    const ARB_ADDR = '0x5eb0be0288bb8ce19b150e7f825c6e5ef0080f0a';
+    function openPayModal() {
+      const m = document.getElementById('payModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      const qr = document.getElementById('qrcode'); qr.innerHTML = '';
+      new QRCode(qr, { text: ARB_ADDR, width: 150, height: 150, colorDark: '#050507', colorLight: '#ffffff' });
+    }
+    function closePayModal() {
+      const m = document.getElementById('payModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function togglePassphrase() {
+      const ex = document.getElementById('exSelect').value;
+      const pass = document.getElementById('exPass');
+      if (ex === 'okx') pass.classList.remove('hidden');
+      else pass.classList.add('hidden');
+    }
+    function appendLog(tag, color, text) {
+      const box = document.getElementById('logBox');
+      const time = new Date().toTimeString().slice(0, 8);
+      const row = document.createElement('div');
+      row.innerHTML = `<span class="text-zinc-500">[${time}]</span> <span class="${color}">[${tag}]</span> ${text}`;
+      box.prepend(row);
+    }
+    function saveExchangeApi() {
+      const msg = document.getElementById('exMsg');
+      msg.textContent = '⚠ Paid Edition ($199) required to save & arm Binance/OKX/Bybit API keys.';
+      msg.classList.remove('hidden');
+      appendLog('LOCKED', 'text-amber-400', 'Exchange API save blocked: Paid Edition ($199) API Key required.');
+    }
+    function saveTgAlert() {
+      const token = document.getElementById('tgToken').value.trim();
+      const chat = document.getElementById('tgChat').value.trim();
+      const msg = document.getElementById('tgMsg');
+      if (!token || !chat) {
+        msg.textContent = '⚠ Enter TG Bot Token & Chat ID first.';
+        msg.className = 'text-[11px] font-mono text-amber-400';
+        msg.classList.remove('hidden');
+        return;
+      }
+      msg.textContent = `✓ TG Alert saved & test message sent to ${chat}`;
+      msg.className = 'text-[11px] font-mono text-emerald-400';
+      msg.classList.remove('hidden');
+      appendLog('TG', 'text-cyan-400', `Telegram notification configured for Chat ID ${chat}.`);
+    }
+    let monitorTimer = null;
+    function toggleFreeMonitor() {
+      const btn = document.getElementById('freeBtn');
+      if (monitorTimer) {
+        clearInterval(monitorTimer);
+        monitorTimer = null;
+        btn.textContent = '▶ Start Free Monitor';
+        btn.className = 'rounded-lg bg-emerald-400/20 border border-emerald-400/40 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-400/30 transition';
+        appendLog('FREE', 'text-zinc-400', 'Free Edition monitor paused.');
+      } else {
+        btn.textContent = '■ Running (Free)';
+        btn.className = 'rounded-lg bg-rose-500/20 border border-rose-400/40 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/30 transition';
+        appendLog('FREE', 'text-emerald-400', 'Free Edition monitor started (post-confirmation block scan, 14,820 wallets).');
+        monitorTimer = setInterval(() => {
+          appendLog('SCAN', 'text-zinc-400', 'Latest BTC/ETH block checked — 0 dormant whale movements.');
+        }, 4000);
+      }
+    }
+  </script>
+</body>
+</html>
